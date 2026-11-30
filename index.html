@@ -1436,7 +1436,7 @@ const MOOD_LEGACY = { '기쁨': '행복', '설렘': '행복', '감사': '행복'
   '무던함': '무던', '보통': '무던', '심심함': '무던', '멍함': '무던', '바쁨': '무던', '그저 그런 날': '무던',
   '우울·슬픔': '슬픔', '우울': '슬픔', '외로움': '슬픔', '공허': '슬픔', '불안': '슬픔',
   '분노·짜증': '짜증', '분노': '짜증', '화남': '짜증', '지침·번아웃': '지침', '번아웃': '지침' };
-const APP_VER='20261130-1';   // 설정 맨 아래 '앱 정보'에 보이는 판 번호 — 배포 zip 번호와 맞춰서 빌드 전에 고쳐요
+const APP_VER='20261130-2';   // 설정 맨 아래 '앱 정보'에 보이는 판 번호 — 배포 zip 번호와 맞춰서 빌드 전에 고쳐요
 const normMood = m => !m ? null : MOODS[m] ? m : (MOOD_LEGACY[m] || null);
 
 /* ==========================================================
@@ -3689,17 +3689,15 @@ function hlGoalEta(ser, wh) {
     if (Math.abs(left) < 0.05) return '';
     if (win.length < 3 || fromYmd(win[win.length - 1].d) - fromYmd(win[0].d) < 6 * 86400e3) return `<div class="small muted weta">아직 기록이 적어요</div>`;
     const pace = hlPace(ser, T, true); if (pace == null) return `<div class="small muted weta">아직 기록이 적어요</div>`;
-    const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1), pct = Math.abs(pace) / cur * 100, L = Math.abs(left).toFixed(1);
-    const line = t => `<div>${t}</div>`;
-    const spd = `최근 2주 평균 주 ${sg(pace)}kg (체중의 ${pct.toFixed(1)}%)`;
-    // 목표와 반대 방향이거나 변화가 거의 없으면: 속도와 남은 양만 (예상일·의견은 뺌)
-    if (Math.abs(pace) < 0.05) return `<div class="small muted weta">${line('최근 2주 체중 변화가 거의 없어요')}${line(`목표까지 ${L}kg 남음`)}</div>`;
-    if ((left > 0 && pace > 0) || (left < 0 && pace < 0)) return `<div class="small muted weta">${line(spd + ' · 목표와 반대 방향')}${line(`목표까지 ${L}kg 남음`)}</div>`;
+    const pct = Math.abs(pace) / cur * 100, one = t => `<div class="small muted weta">${t}</div>`;
+    // 속도·남은 양은 위 3칸(주당 변화·목표까지)에 이미 있어서 여기서는 반복하지 않아요 (11-30)
+    if (Math.abs(pace) < 0.05) return one('최근 2주 체중 변화가 거의 없어요');
+    if ((left > 0 && pace > 0) || (left < 0 && pace < 0)) return one('목표와 반대 방향이에요');
     const weeks = Math.abs(left) / Math.abs(pace), d = fromYmd(addDays(T, Math.round(weeks * 7))), wk = Math.round(weeks);
-    const eta = weeks > 104 ? '' : line(`예상일 ${d.getMonth() + 1}월 ${d.getDate()}일쯤 · ${wk < 1 ? '1주 안에' : '약 ' + wk + '주 뒤'}`);
-    // 속도 참고(진단 아님): 체중 대비 주당 변화 — 1% 이하 무난 / 1~1.5% 조금 빠름 / 1.5% 넘으면 많이 빠름
-    const op = pct <= 1 ? '속도는 무난한 편이에요' : pct <= 1.5 ? '속도가 조금 빠른 편이에요' : '속도가 많이 빠른 편이에요';
-    return `<div class="small muted weta">${line(spd)}${line(`목표까지 ${L}kg 남음`)}${eta}${line(op)}</div>`;
+    const eta = weeks > 104 ? '' : `예상일 ${d.getMonth() + 1}월 ${d.getDate()}일쯤 · ${wk < 1 ? '1주 안에' : '약 ' + wk + '주 뒤'}`;
+    // 속도 의견(진단 아님): 체중 대비 주당 변화 1% 이하는 말 없음 / 1~1.5% 조금 빠름 / 1.5% 넘으면 많이 빠름
+    const op = pct <= 1 ? '' : pct <= 1.5 ? '속도가 조금 빠른 편이에요' : '속도가 많이 빠른 편이에요';
+    return eta || op ? `<div class="small muted weta">${eta ? `<div>${eta}</div>` : ''}${op ? `<div>${op}</div>` : ''}</div>` : '';
   } catch { return ''; }
 }
 
@@ -6738,15 +6736,14 @@ function hlDietHtml(ser, wh) {
     const T = todayStr(), s = wh.dietStart, md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
     if (!s) return '<div class="wdiet0"><button class="link" data-act="wDiet">다이어트 시작일 정하기</button></div>';
     const days = Math.max(1, Math.round((fromYmd(T) - fromYmd(s)) / 86400e3) + 1), base = ser.find(p => p.d >= s), last = ser[ser.length - 1];
-    const bar = `<div class="wdh"><span class="small muted">다이어트 ${days}일째 · ${md(s)} 시작</span><button class="link" data-act="wDiet">바꾸기</button></div>`;
+    const bar = `<div class="wdh"><span class="small muted">${days}일째 · ${md(s)} 시작 · 7일 평균 기준</span><button class="link" data-act="wDiet">바꾸기</button></div>`;
     if (!base || !last || last.d < base.d) return `<div class="wdiet">${bar}<div class="small muted">시작일 이후 기록이 없어요</div></div>`;
     const r7 = ser.filter(p => p.d > addDays(T, -7)), cur = r7.length ? r7.reduce((a, p) => a + p.v, 0) / r7.length : last.v;
     const loss = base.v - cur, lossNow = base.v - last.v, pace = hlPace(ser.filter(p => p.d >= s), T, true);
     const fmt = x => { const r = Math.round(x * 10) / 10; return (r > 0 ? '−' : r < 0 ? '+' : '') + Math.abs(r).toFixed(1); };
     const st = loss < -0.2 ? 'up' : (days >= 14 && pace != null && pace > -0.2) ? 'flat' : loss > 0.2 ? 'down' : 'none';
     const lab = { up: '증가', flat: '정체', down: '감량 중', none: '' }[st];
-    return `<div class="wdiet st-${st}">${bar}<div class="wdb"><b>${fmt(loss)}kg</b><span class="small muted">7일 평균 기준</span>${lab ? `<em>${lab}</em>` : ''}</div>
-      <div class="small muted">${last.d === T ? '오늘' : md(last.d)} 기준 ${fmt(lossNow)}kg${base.d !== s ? ` · 시작 체중은 ${md(base.d)} 기록` : ''}</div></div>`;
+    return `<div class="wdiet st-${st}">${bar}<div class="wdb"><b>${fmt(loss)}kg</b><span class="small muted">(${last.d === T ? '오늘' : md(last.d)} ${fmt(lossNow)})</span>${lab ? `<em>${lab}</em>` : ''}</div>${base.d !== s ? `<div class="small muted">시작 체중은 ${md(base.d)} 기록</div>` : ''}</div>`;
   } catch { return ''; }
 }
 const hlPaceTxt = (v, hide) => v == null ? '–' : hide ? '•••' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + 'kg';
