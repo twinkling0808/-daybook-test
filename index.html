@@ -1436,7 +1436,7 @@ const MOOD_LEGACY = { '기쁨': '행복', '설렘': '행복', '감사': '행복'
   '무던함': '무던', '보통': '무던', '심심함': '무던', '멍함': '무던', '바쁨': '무던', '그저 그런 날': '무던',
   '우울·슬픔': '슬픔', '우울': '슬픔', '외로움': '슬픔', '공허': '슬픔', '불안': '슬픔',
   '분노·짜증': '짜증', '분노': '짜증', '화남': '짜증', '지침·번아웃': '지침', '번아웃': '지침' };
-const APP_VER='20261130-2';   // 설정 맨 아래 '앱 정보'에 보이는 판 번호 — 배포 zip 번호와 맞춰서 빌드 전에 고쳐요
+const APP_VER='20261202-1';   // 설정 맨 아래 '앱 정보'에 보이는 판 번호 — 배포 zip 번호와 맞춰서 빌드 전에 고쳐요
 const normMood = m => !m ? null : MOODS[m] ? m : (MOOD_LEGACY[m] || null);
 
 /* ==========================================================
@@ -2532,11 +2532,18 @@ function tagRecNow() {
   if (!TAG_REC.list.length) toast('맞는 태그를 찾지 못했어요. 글을 조금 더 쓰거나 직접 넣어 주세요', 3000);
   renderTagEdit();
 }
-function renderTagEdit() {
+function renderTagEdit(sugOnly) {
   if (!$('#tagEdit')) return;
   const box = $('#tagEdit'), old = $('#tagIn'), val = old ? old.value : '', had = old && document.activeElement === old;
   const q = tagKey(cleanTag(val));
   const recs = q ? tagCounts().filter(o => !D.tags.some(x => tagKey(x) === tagKey(o.name)) && tagKey(o.name).startsWith(q)).slice(0, 5).map(o => o.name) : TAG_REC.list.filter(t => !D.tags.some(x => tagKey(x) === tagKey(t)));
+  if (sugOnly === true && old) {   // 글자를 치는 중: 입력칸을 다시 만들면 한글 조합이 끊기므로 추천 목록만 고침
+    const sug = box.querySelector('.tagsug'), html = recs.map(t => `<button data-act="addTag" data-v="${esc(t)}">#${esc(t)}</button>`).join('');
+    if (!recs.length) { if (sug) sug.remove(); return; }
+    if (sug) { sug.innerHTML = html; return; }
+    const d = document.createElement('div'); d.className = 'tagsug'; d.style.width = '100%'; d.innerHTML = html; box.appendChild(d);
+    return;
+  }
   box.innerHTML = D.tags.map(t => `<span class="tagchip">#${esc(t)}<button data-act="rmTag" data-v="${esc(t)}" aria-label="태그 삭제">✕</button></span>`).join('')
     + `<input id="tagIn" type="text" placeholder="# 태그 추가 · Enter" value="${esc(val)}" autocomplete="off" autocapitalize="off" enterkeyhint="done">`
     + `<button type="button" class="link tagrec" data-act="tagRec">✦ 내용으로 추천</button>`
@@ -5817,8 +5824,8 @@ document.addEventListener('input', e => {
   if (t.id === 'dFoodQ') return renderDFoodSug();
   if (t.id === 'dTagIn') { DT.tagQ = t.value; if (/[,\s]$/.test(t.value) && cleanTag(t.value) && !e.isComposing) return dAddTag(t.value); return updateTagSugs(); }
   if (t.id === 'tagIn') {
-    if (/[,\s]$/.test(t.value) && cleanTag(t.value)) { addDraftTag(t.value); return; }
-    return renderTagEdit();
+    if (/[,\s]$/.test(t.value) && cleanTag(t.value) && !e.isComposing) { addDraftTag(t.value); return; }
+    return renderTagEdit(true);   // 입력칸은 그대로 두고 추천 목록만 바꿈(한글 조합이 끊기지 않게)
   }
   if (t.id === 'foodQ') return renderFoodSug();
   if (t.id === 'mealKcal') { D.meal.kcal = t.value; saveMealDraft(); return; }
@@ -5828,7 +5835,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('keydown', e => {
   const t = e.target;
-  if (t.id === 'tagIn' && (e.key === 'Enter' || e.key === ',')) { e.preventDefault(); if (cleanTag(t.value)) addDraftTag(t.value); return; }
+  if (t.id === 'tagIn' && !e.isComposing && (e.key === 'Enter' || e.key === ',')) { e.preventDefault(); if (cleanTag(t.value)) addDraftTag(t.value); return; }
   if (t.id === 'dTagIn' && !e.isComposing && (e.key === 'Enter' || e.key === ',')) { e.preventDefault(); return dAddTag(t.value); }
   if (t.id === 'dText' && e.key === 'Escape') { e.preventDefault(); return finishDetailEdit(); }
   if (t.id === 'tagIn' && e.key === 'Backspace' && !t.value && D.tags.length) { D.tags.pop(); return renderTagEdit(); }
