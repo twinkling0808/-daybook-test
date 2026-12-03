@@ -920,6 +920,34 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
+/* 파란 새 (설정 '파란 새', 기본 꺼짐) */
+#pet{--pb:#45A2BC;--pd:#2E7F97;--pp:#1b2b3a;position:fixed;z-index:31;left:max(14px,calc((100vw - var(--w)) / 2 + 14px));bottom:calc(var(--tabh,62px) - 2px);width:64px;height:58px;pointer-events:none}
+#pet[hidden]{display:none}
+html[data-theme="paper"] #pet,html[data-theme="olive"] #pet{--pb:#4B88BF;--pd:#33689E;--pp:#2b2115}
+html[data-theme="ocean"] #pet{--pb:#4C9AD0;--pd:#2F77AC}
+html[data-theme="lavender"] #pet{--pb:#2A8CAA;--pd:#1F6F8C;--pp:#29243b}
+html[data-theme="dark"] #pet,html[data-theme="midnight"] #pet,html[data-theme="mocha"] #pet,html[data-theme="forest"] #pet,html[data-theme="daybook"] #pet{--pb:#7FD0E0;--pd:#4FB0C6;--pp:#0f1626}
+#pet svg{position:absolute;overflow:visible}
+#pet .pt-sit{left:9px;bottom:-2px;width:46px;height:51px;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pet .pt-fly{left:0;bottom:4px;width:64px;height:52px;opacity:0}
+#pet .pt-b{fill:var(--pb)}#pet .pt-d{fill:var(--pd)}#pet .pt-w{fill:var(--pd);opacity:.5}#pet .pt-e{fill:#fff}#pet .pt-p{fill:var(--pp)}
+#pet .pt-l{stroke:var(--pd);fill:none;stroke-width:2.2;stroke-linecap:round}
+#pet .pt-fw{fill:var(--pb);opacity:.55}
+#pet .pt-hd,#pet .pt-wf{transform-box:fill-box}
+#pet .pt-hd{transform-origin:20% 90%}#pet .pt-wf{transform-origin:50% 100%}
+#pet.tl .pt-hd{animation:ptTilt 1.7s ease-in-out}
+#pet.go{animation:ptFly 2.6s cubic-bezier(.4,0,.3,1)}
+#pet.go .pt-sit{animation:ptSit 2.6s linear}
+#pet.go .pt-fly{animation:ptFlyV 2.6s linear}
+#pet.go .pt-wf{animation:ptFlap .3s ease-in-out infinite}
+@keyframes ptTilt{0%{transform:rotate(0)}22%,50%{transform:rotate(-16deg)}72%{transform:rotate(8deg)}88%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
+@keyframes ptSit{0%,5%{opacity:1}9%,92%{opacity:0}96%,100%{opacity:1}}
+@keyframes ptFlyV{0%,5%{opacity:0}9%,92%{opacity:1}96%,100%{opacity:0}}
+@keyframes ptFly{0%{transform:translate(0,0)}40%{transform:translate(120px,-190px)}60%{transform:translate(170px,-205px)}100%{transform:translate(0,0)}}
+@keyframes ptFlap{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+body.locked #pet{display:none}
+@media (prefers-reduced-motion:reduce){#pet.go,#pet.go .pt-sit,#pet.go .pt-fly,#pet.go .pt-wf,#pet.tl .pt-hd{animation:none}}
+
 #lock{position:fixed;inset:0;z-index:300;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
 body.locked #lock{display:flex}
 #lock h2{margin:0;font-family:var(--head);font-size:20px}
@@ -1234,6 +1262,7 @@ body.locked #lock{display:flex}
 <dialog id="dlg"></dialog>
 <dialog id="lightbox"><img alt=""><button id="lbGo" hidden data-act="lbGo">글 보기</button><button id="lbMv" hidden data-act="lbMv">다른 글로 옮기기</button><button class="lbn prev" data-d="-1" aria-label="이전">‹</button><button class="lbn next" data-d="1" aria-label="다음">›</button><div id="lbCount"></div></dialog>
 <div id="toast"></div>
+<div id="pet" hidden aria-hidden="true"><svg class="pt-sit" viewBox="0 0 100 110"><path class="pt-b" d="M42 80 L19 106 L51 96 Z"/><ellipse class="pt-b" cx="50" cy="70" rx="16" ry="24" transform="rotate(10 50 70)"/><path class="pt-w" d="M51 54 C40 58 36 74 44 94 C55 89 59 70 56 59 C55 55 53 53 51 54 Z"/><g class="pt-hd"><circle class="pt-b" cx="58" cy="40" r="12"/><path class="pt-d" d="M69 36.5 L81 41 L69 45.5 Z"/><circle class="pt-e" cx="62" cy="38" r="4.2"/><circle class="pt-p" cx="63.1" cy="38.4" r="2.1"/></g><path class="pt-l" d="M45 92 V103.5 M41.5 104 H49 M57 91 V103.5 M53.5 104 H61"/></svg><svg class="pt-fly" viewBox="46 36 186 146"><g class="pt-wf"><path class="pt-fw" d="M142 146 C152 98 180 66 222 48 C214 86 192 124 170 146 Z"/></g><path class="pt-b" d="M106 152 L56 170 L102 172 Z"/><ellipse class="pt-b" cx="142" cy="154" rx="44" ry="20" transform="rotate(-18 142 154)"/><circle class="pt-b" cx="182" cy="134" r="16"/><path class="pt-d" d="M194 130 L212 137 L193 142 Z"/><circle class="pt-e" cx="186" cy="131" r="5.5"/><circle class="pt-p" cx="187.5" cy="131.5" r="2.8"/><g class="pt-wf"><path class="pt-b" d="M130 148 C112 102 88 70 58 50 C98 58 142 84 164 142 Z"/></g></svg></div>
 <style id="pageStyle"></style>
 <div id="bookView" hidden>
   <div class="bookbar"><button class="btn ghost" data-act="bookClose">← 닫기</button><span class="spacer"></span><select id="bkPaperSel" aria-label="종이"><option value="plain">기본</option><option value="cream">크림 종이책</option><option value="hanji">한지</option></select><button class="btn" data-act="bookPrint">PDF로 저장 · 인쇄</button></div>
@@ -1276,6 +1305,33 @@ let toastTimer;
 function toast(msg, ms = 2800) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+/* 파란 새 (설정 '파란 새', 기본 꺼짐): 기록 탭의 탭바 위에 앉아 있고, 글을 저장하면 날아올랐다 돌아와요. 일기 데이터와는 관계없어요 */
+let petBusy = false;
+function petSync() {
+  const el = $('#pet'); if (!el) return;
+  const kb = window.visualViewport ? innerHeight - visualViewport.height - visualViewport.offsetTop : 0;
+  const dt = $('#detail'), bv = $('#bookView'), dl = $('#dlg'), lb = $('#lightbox');
+  let hide = true;
+  try { hide = !P.pet || S.tab !== 'log' || document.body.classList.contains('locked') || kb > 80 || !!$('#selBar') || !!$('#composer.zen')
+    || (dt && !dt.hidden) || (bv && !bv.hidden) || (dl && dl.open) || (lb && lb.open); } catch { hide = true; }
+  if (el.hidden !== hide) el.hidden = hide;
+  const tb = $('.tabs'); if (tb && tb.offsetHeight) el.style.setProperty('--tabh', tb.offsetHeight + 'px');
+}
+function petFly() {
+  petSync(); const el = $('#pet');
+  if (!el || el.hidden || petBusy) return;
+  petBusy = true; el.classList.add('go');
+  setTimeout(() => { el.classList.remove('go'); petBusy = false; }, 2700);
+}
+{
+  const el = $('#pet');
+  if (el) el.addEventListener('click', () => {
+    if (petBusy || el.classList.contains('tl')) return;
+    el.classList.add('tl'); setTimeout(() => el.classList.remove('tl'), 1800);
+  });
+  setInterval(() => { if (P.pet || !$('#pet').hidden) petSync(); }, 500);
 }
 
 /* 공용 모달 (확인 / 입력 / 선택) */
@@ -1436,7 +1492,7 @@ const MOOD_LEGACY = { '기쁨': '행복', '설렘': '행복', '감사': '행복'
   '무던함': '무던', '보통': '무던', '심심함': '무던', '멍함': '무던', '바쁨': '무던', '그저 그런 날': '무던',
   '우울·슬픔': '슬픔', '우울': '슬픔', '외로움': '슬픔', '공허': '슬픔', '불안': '슬픔',
   '분노·짜증': '짜증', '분노': '짜증', '화남': '짜증', '지침·번아웃': '지침', '번아웃': '지침' };
-const APP_VER='20261202-1';   // 설정 맨 아래 '앱 정보'에 보이는 판 번호 — 배포 zip 번호와 맞춰서 빌드 전에 고쳐요
+const APP_VER='20261203-1';   // 설정 맨 아래 '앱 정보'에 보이는 판 번호 — 배포 zip 번호와 맞춰서 빌드 전에 고쳐요
 const normMood = m => !m ? null : MOODS[m] ? m : (MOOD_LEGACY[m] || null);
 
 /* ==========================================================
@@ -1445,7 +1501,7 @@ const normMood = m => !m ? null : MOODS[m] ? m : (MOOD_LEGACY[m] || null);
 const FS = { sm: 15, md: 16.5, lg: 18, xl: 20.5 };
 const LH = { tight: 1.6, md: 1.85, loose: 2.1 };
 const WD = { narrow: 640, md: 720, wide: 920 };
-const P = { fs: 'lg', lh: 'md', fam: 'sans', head: 'serif', w: 'md', hc: false, paper: false, receipt: false, receiptPdf: false, moodrow: true, health: false, hideDiet: false, nbFreq: false, dfont: '', dls: 'md', dbg: false, dbgPdf: false, dbgMap: {} };
+const P = { fs: 'lg', lh: 'md', fam: 'sans', head: 'serif', w: 'md', hc: false, paper: false, receipt: false, receiptPdf: false, moodrow: true, health: false, hideDiet: false, pet: false, nbFreq: false, dfont: '', dls: 'md', dbg: false, dbgPdf: false, dbgMap: {} };
 try { Object.assign(P, JSON.parse(lsGet('lifeos-ui') || '{}')); } catch {}
 function applyPrefs() {
   const st = document.documentElement.style;
@@ -1460,6 +1516,7 @@ function applyPrefs() {
   lsSet('lifeos-ui', JSON.stringify(P));
   if (typeof applyDeco === 'function') applyDeco();
   if (typeof applyHealthTab === 'function') applyHealthTab();
+  if (typeof petSync === 'function') petSync();
 }
 function renderTypoBox() {
   const box = $('#typoBox'); if (!box) return;
@@ -1469,6 +1526,7 @@ function renderTypoBox() {
     <div class="opt"><span>줄 간격</span>${seg('lh', [['tight', '촘촘'], ['md', '기본'], ['loose', '넓게']])}</div>
     <div class="opt"><span>본문 폭</span>${seg('w', [['narrow', '좁게'], ['md', '기본'], ['wide', '넓게']])}</div>
     <div class="opt"><span>종이 느낌</span><label class="check"><input type="checkbox" data-act="prefPaper" ${P.paper ? 'checked' : ''}> 앱 배경에 은은한 종이 결 <small class="muted">(밝은 테마만)</small></label></div>
+    <div class="opt"><span>파란 새</span><label class="check"><input type="checkbox" data-act="prefPet" ${P.pet ? 'checked' : ''}> 기록 화면에 작은 새가 앉아 있어요 <small class="muted">(저장하면 날아올라요)</small></label></div>
     <div class="opt"><span>기분 얼굴 버튼</span><label class="check"><input type="checkbox" data-act="prefMoodrow" ${P.moodrow !== false ? 'checked' : ''}> 글쓰기 화면에 기분 고르는 얼굴 버튼 보이기</label></div>
     <div class="opt"><span>글자 진하게</span><label class="check"><input type="checkbox" data-act="prefHc" ${P.hc ? 'checked' : ''}> 보조 글씨·선을 더 또렷하게(고대비)</label></div>
     <div class="sample md"><h2>오늘의 한 줄</h2><p>글자 크기와 줄 간격은 이렇게 보여요. 가독성은 눈이 편한 쪽이 정답이에요.</p><ul><li>말머리 목록 예시</li><li>두 번째 항목</li></ul></div>
@@ -2636,6 +2694,7 @@ async function saveEntryRun() {
   if (!wasEdit) saveLastLoc();
   resetComposer(); renderActive(); updateHeaderSub();
   toast(wasEdit ? '수정했어요' : (e.wxPending ? '기록했어요 · 날씨는 곧 붙여 둘게요' : '기록했어요'));
+  petFly();
   if (e.wxPending) wxCatchUp();
 }
 function upsertLocal(e) { const i = S.entries.findIndex(x => x.id === e.id); if (i >= 0) S.entries[i] = e; else S.entries.push(e); }
@@ -2873,7 +2932,7 @@ function handAct(act, v) {
    ========================================================== */
 function go(tab) {
   closeDetail(); if (SEL.on) { SEL.on = false; SEL.ids.clear(); const sb = $('#selBar'); if (sb) sb.remove(); }
-  S.tab = tab;
+  S.tab = tab; petSync();
   $$('.view').forEach(v => v.hidden = v.id !== 'view-' + tab);
   $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   renderActive(); window.scrollTo(0, 0);
@@ -5810,6 +5869,7 @@ document.addEventListener('change', async e => {
   if (t.dataset && t.dataset.act === 'decoBgSel') { P.dbgMap = P.dbgMap || {}; P.dbgMap[t.dataset.nb] = t.value; applyPrefs(); return; }
   if (t.dataset && t.dataset.act === 'prefReceipt') { P.receipt = t.checked; applyPrefs(); renderDecoBox(); return; }
   if (t.dataset && t.dataset.act === 'prefReceiptPdf') { P.receiptPdf = t.checked; applyPrefs(); return; }
+  if (t.dataset && t.dataset.act === 'prefPet') { P.pet = t.checked; applyPrefs(); return; }
   if (t.dataset && t.dataset.act === 'prefPaper') { P.paper = t.checked; applyPrefs(); return; }
   if (t.dataset && t.dataset.act === 'prefNbFreq') { P.nbFreq = t.checked; applyPrefs(); renderNbManage(); renderActive(); renderComposer(); return; }
   if (t.dataset && t.dataset.act === 'prefMoodrow') { P.moodrow = t.checked; applyPrefs(); moodOpen = false; renderMoodRow(); return; }
