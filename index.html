@@ -1072,6 +1072,27 @@ body.locked #lock{display:flex}
   body.book-open .bookpaper{margin:0;box-shadow:none;max-width:none;width:auto!important;zoom:1!important;padding:0}
 }
 @media(min-width:900px){body{font-size:16.5px}}
+/* 메뉴 글자 크기 (설정 '메뉴 글자'): 기본 배율 1 = 기존 크기 */
+html .tabs button{font-size:calc(13px * var(--ms,1))}
+html .tabs button .gl{font-size:calc(18px * var(--ms,1))}
+html .chip{font-size:calc(14px * var(--ms,1))}
+html .btn{font-size:calc(14.5px * var(--ms,1))}
+html .btn.sm{font-size:calc(13.5px * var(--ms,1))}
+html .pill{font-size:calc(13.5px * var(--ms,1))}
+html .seg button{font-size:calc(14px * var(--ms,1))}
+html .setrow .lab{font-size:calc(15px * var(--ms,1))}
+html .setrow .desc{font-size:calc(13.5px * var(--ms,1))}
+html .opt>span{font-size:calc(14px * var(--ms,1));width:calc(72px * var(--ms,1))}
+html .sub{font-size:calc(13px * var(--ms,1))}
+html .meta{font-size:calc(13.5px * var(--ms,1))}
+html .tag{font-size:calc(13px * var(--ms,1))}
+html .logo{font-size:calc(17px * var(--ms,1))}
+html .optcard b{font-size:calc(15px * var(--ms,1))}
+html .optcard small{font-size:calc(12.5px * var(--ms,1))}
+/* 글자 크기 단추 */
+.fsstep{display:inline-flex;align-items:center;gap:10px}.fsstep b{min-width:4.6em;text-align:center;font-weight:600;font-size:calc(15px * var(--ms,1))}.fsstep .btn:disabled{opacity:.35}
+html .app{padding-bottom:calc(96px + (var(--ms,1) - 1) * 46px + env(safe-area-inset-bottom))}
+html #toast{bottom:calc(84px + (var(--ms,1) - 1) * 46px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -1492,20 +1513,23 @@ const MOOD_LEGACY = { '기쁨': '행복', '설렘': '행복', '감사': '행복'
   '무던함': '무던', '보통': '무던', '심심함': '무던', '멍함': '무던', '바쁨': '무던', '그저 그런 날': '무던',
   '우울·슬픔': '슬픔', '우울': '슬픔', '외로움': '슬픔', '공허': '슬픔', '불안': '슬픔',
   '분노·짜증': '짜증', '분노': '짜증', '화남': '짜증', '지침·번아웃': '지침', '번아웃': '지침' };
-const APP_VER='20261203-1';   // 설정 맨 아래 '앱 정보'에 보이는 판 번호 — 배포 zip 번호와 맞춰서 빌드 전에 고쳐요
+const APP_VER='20261207-1';   // 설정 맨 아래 '앱 정보'에 보이는 판 번호 — 배포 zip 번호와 맞춰서 빌드 전에 고쳐요
 const normMood = m => !m ? null : MOODS[m] ? m : (MOOD_LEGACY[m] || null);
 
 /* ==========================================================
    3. 글자·화면 설정 / 테마 / 포인트 색
    ========================================================== */
-const FS = { sm: 15, md: 16.5, lg: 18, xl: 20.5 };
+const FS = { sm: 15, md: 16.5, lg: 18, xl: 20.5, xxl: 23, x3: 26, x4: 29 };
+const FS_ORDER = [['sm', '작게'], ['md', '보통'], ['lg', '크게'], ['xl', '아주 크게'], ['xxl', '특대'], ['x3', '초특대'], ['x4', '최대']];
+const MS = { md: 1, lg: 1.15, xl: 1.3, xx: 1.5 };   // 메뉴 글자(탭·버튼·칩·설정 글) 배율
 const LH = { tight: 1.6, md: 1.85, loose: 2.1 };
 const WD = { narrow: 640, md: 720, wide: 920 };
-const P = { fs: 'lg', lh: 'md', fam: 'sans', head: 'serif', w: 'md', hc: false, paper: false, receipt: false, receiptPdf: false, moodrow: true, health: false, hideDiet: false, pet: false, nbFreq: false, dfont: '', dls: 'md', dbg: false, dbgPdf: false, dbgMap: {} };
+const P = { fs: 'lg', lh: 'md', fam: 'sans', head: 'serif', w: 'md', hc: false, paper: false, receipt: false, receiptPdf: false, moodrow: true, health: false, hideDiet: false, pet: false, ms: 'md', nbFreq: false, dfont: '', dls: 'md', dbg: false, dbgPdf: false, dbgMap: {} };
 try { Object.assign(P, JSON.parse(lsGet('lifeos-ui') || '{}')); } catch {}
 function applyPrefs() {
   const st = document.documentElement.style;
   st.setProperty('--fs', (FS[P.fs] || 18) + 'px');
+  st.setProperty('--ms', String(MS[P.ms] || 1));
   st.setProperty('--lh', LH[P.lh] || 1.85);
   st.setProperty('--rl', Math.round((FS[P.fs] || 18) * (LH[P.lh] || 1.85)) + 'px');   // 줄노트·점노트 줄 간격(글줄 높이)
   st.setProperty('--w', (WD[P.w] || 720) + 'px');
@@ -1522,7 +1546,8 @@ function renderTypoBox() {
   const box = $('#typoBox'); if (!box) return;
   const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button class="${P[k] === v ? 'on' : ''}" data-act="pref" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
   box.innerHTML = `
-    <div class="opt"><span>글자 크기</span>${seg('fs', [['sm', '작게'], ['md', '보통'], ['lg', '크게'], ['xl', '아주 크게']])}</div>
+    <div class="opt"><span>글자 크기</span><div class="fsstep"><button class="btn" data-act="fsStep" data-v="-1" aria-label="글자 작게" ${P.fs === FS_ORDER[0][0] ? 'disabled' : ''}>가 −</button><b>${(FS_ORDER.find(x => x[0] === P.fs) || FS_ORDER[2])[1]}</b><button class="btn" data-act="fsStep" data-v="1" aria-label="글자 크게" ${P.fs === FS_ORDER[FS_ORDER.length - 1][0] ? 'disabled' : ''}>가 +</button></div></div>
+    <div class="opt"><span>메뉴 글자</span>${seg('ms', [['md', '보통'], ['lg', '크게'], ['xl', '아주 크게'], ['xx', '최대']])}</div>
     <div class="opt"><span>줄 간격</span>${seg('lh', [['tight', '촘촘'], ['md', '기본'], ['loose', '넓게']])}</div>
     <div class="opt"><span>본문 폭</span>${seg('w', [['narrow', '좁게'], ['md', '기본'], ['wide', '넓게']])}</div>
     <div class="opt"><span>종이 느낌</span><label class="check"><input type="checkbox" data-act="prefPaper" ${P.paper ? 'checked' : ''}> 앱 배경에 은은한 종이 결 <small class="muted">(밝은 테마만)</small></label></div>
@@ -5801,6 +5826,7 @@ document.addEventListener('click', async e => {
     case 'handOpen': case 'handCancel': case 'handDone': case 'handColor': case 'handW': case 'handTouch': case 'handEraser': case 'handUndo': case 'handClear': return handAct(act, v);
     case 'decoPref': P[t.dataset.k] = v; applyPrefs(); renderDecoBox(); return autoGrow();
     case 'dNoBg': return decoToggleNoBg();
+    case 'fsStep': { const i = FS_ORDER.findIndex(x => x[0] === P.fs), n = Math.max(0, Math.min(FS_ORDER.length - 1, (i < 0 ? 2 : i) + (+v || 0))); P.fs = FS_ORDER[n][0]; applyPrefs(); renderTypoBox(); return autoGrow(); }
     case 'pref': P[t.dataset.k] = v; applyPrefs(); renderTypoBox(); renderDecoBox(); return autoGrow();
     case 'prefHc': P.hc = t.checked; applyPrefs(); return;
     case 'setTheme': return applyTheme(v);
