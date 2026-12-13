@@ -936,17 +936,15 @@ html[data-theme="dark"] #pet,html[data-theme="midnight"] #pet,html[data-theme="m
 #pet .pt-hd,#pet .pt-wf{transform-box:fill-box}
 #pet .pt-hd{transform-origin:20% 90%}#pet .pt-wf{transform-origin:50% 100%}
 #pet.tl .pt-hd{animation:ptTilt 1.7s ease-in-out}
-#pet.go{animation:ptFly 2.6s cubic-bezier(.4,0,.3,1)}
-#pet.go .pt-sit{animation:ptSit 2.6s linear}
-#pet.go .pt-fly{animation:ptFlyV 2.6s linear}
+#pet.go .pt-sit{animation:ptSit 5.2s linear}
+#pet.go .pt-fly{animation:ptFlyV 5.2s linear}
 #pet.go .pt-wf{animation:ptFlap .3s ease-in-out infinite}
 @keyframes ptTilt{0%{transform:rotate(0)}22%,50%{transform:rotate(-16deg)}72%{transform:rotate(8deg)}88%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
 @keyframes ptSit{0%,5%{opacity:1}9%,92%{opacity:0}96%,100%{opacity:1}}
 @keyframes ptFlyV{0%,5%{opacity:0}9%,92%{opacity:1}96%,100%{opacity:0}}
-@keyframes ptFly{0%{transform:translate(0,0)}40%{transform:translate(120px,-190px)}60%{transform:translate(170px,-205px)}100%{transform:translate(0,0)}}
 @keyframes ptFlap{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
 body.locked #pet{display:none}
-@media (prefers-reduced-motion:reduce){#pet.go,#pet.go .pt-sit,#pet.go .pt-fly,#pet.go .pt-wf,#pet.tl .pt-hd{animation:none}}
+@media (prefers-reduced-motion:reduce){#pet.go .pt-sit,#pet.go .pt-fly,#pet.go .pt-wf,#pet.tl .pt-hd{animation:none}}
 
 #lock{position:fixed;inset:0;z-index:300;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
 body.locked #lock{display:flex}
@@ -1344,7 +1342,32 @@ function petFly() {
   petSync(); const el = $('#pet');
   if (!el || el.hidden || petBusy) return;
   petBusy = true; el.classList.add('go');
-  setTimeout(() => { el.classList.remove('go'); petBusy = false; }, 2700);
+  const DUR = 5200;
+  try {
+    if (!matchMedia('(prefers-reduced-motion:reduce)').matches && el.animate) {
+      // 화면을 한 바퀴 크게 돌고 제자리로 돌아오는 길(타원). 시작·끝은 앉은 자리
+      const r = el.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+      const px = r.left + r.width / 2, py = r.top + r.height / 2;
+      const rx = Math.max(60, Math.min(W / 2 - 40, W * 0.38)), ry = Math.max(120, (py - 60) / 2);
+      const cxp = W / 2 - px, cyp = -ry;
+      const N = 48, kp = [], kf = [];
+      for (let i = 0; i <= N; i++) {
+        const t = i / N, a = Math.PI / 2 - t * Math.PI * 2, c = Math.pow(Math.cos(Math.PI * t), 2);
+        const x = cxp + rx * Math.cos(a) - cxp * c, y = cyp + ry * Math.sin(a);
+        kp.push({ x: Math.max(-px + 36, Math.min(W - px - 36, x)), y: Math.min(0, y) });
+      }
+      for (let i = 0; i <= N; i++) {
+        const a0 = kp[Math.max(0, i - 1)], a1 = kp[Math.min(N, i + 1)];
+        const vx = a1.x - a0.x, vy = a1.y - a0.y;
+        const sx = Math.tanh(vx / 6) || 1, rot = Math.max(-40, Math.min(40, Math.atan2(vy, Math.abs(vx) + 4) * 180 / Math.PI * 0.6));
+        kf.push({ o: i / N, p: 'translate(' + kp[i].x.toFixed(1) + 'px,' + kp[i].y.toFixed(1) + 'px)', f: 'scaleX(' + (sx < 0 ? Math.min(-.15, sx) : Math.max(.15, sx)).toFixed(2) + ') rotate(' + rot.toFixed(1) + 'deg)' });
+      }
+      el.animate(kf.map(k => ({ offset: k.o, transform: k.p })), { duration: DUR, easing: 'linear' });
+      const fly = el.querySelector('.pt-fly');
+      if (fly) fly.animate(kf.map(k => ({ offset: k.o, transform: k.f })), { duration: DUR, easing: 'linear' });
+    }
+  } catch (e) { /* 움직임만 빠질 뿐 기록에는 영향 없음 */ }
+  setTimeout(() => { el.classList.remove('go'); petBusy = false; }, DUR + 100);
 }
 {
   const el = $('#pet');
@@ -1513,7 +1536,7 @@ const MOOD_LEGACY = { '기쁨': '행복', '설렘': '행복', '감사': '행복'
   '무던함': '무던', '보통': '무던', '심심함': '무던', '멍함': '무던', '바쁨': '무던', '그저 그런 날': '무던',
   '우울·슬픔': '슬픔', '우울': '슬픔', '외로움': '슬픔', '공허': '슬픔', '불안': '슬픔',
   '분노·짜증': '짜증', '분노': '짜증', '화남': '짜증', '지침·번아웃': '지침', '번아웃': '지침' };
-const APP_VER='20261207-1';   // 설정 맨 아래 '앱 정보'에 보이는 판 번호 — 배포 zip 번호와 맞춰서 빌드 전에 고쳐요
+const APP_VER='20261213-1';   // 설정 맨 아래 '앱 정보'에 보이는 판 번호 — 배포 zip 번호와 맞춰서 빌드 전에 고쳐요
 const normMood = m => !m ? null : MOODS[m] ? m : (MOOD_LEGACY[m] || null);
 
 /* ==========================================================
